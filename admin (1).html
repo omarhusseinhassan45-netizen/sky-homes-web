@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sky Homes</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>MAAMULKA</h1></header>
+<div class="container">
+<form id="login">
+<input id="email" type="email" placeholder="Email" required>
+<input id="pass" type="password" placeholder="Password" required>
+<button class="btn">Gal</button>
+</form>
+<div id="panel" hidden>
+<form id="add">
+<input id="name" placeholder="Magaca guriga" required>
+<select id="type"><option>Iib</option><option>Kiro</option></select>
+<input id="area" placeholder="Xaafadda" required>
+<input id="price" placeholder="Qiimaha" required>
+<input id="phone" type="tel" placeholder="Lambarka milkiilaha" required>
+<textarea id="description" placeholder="Faahfaahinta"></textarea>
+<input id="files" type="file" accept="image/*" multiple required>
+<button class="btn" id="save">Ku dar guriga</button>
+</form>
+<h3 style="margin:20px 0 8px">Guryaha jira</h3>
+<div id="list"></div>
+</div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$("login").onsubmit=e=>{e.preventDefault();firebase.auth().signInWithEmailAndPassword($("email").value,$("pass").value).catch(()=>alert("Email ama password khaldan"))};
+firebase.auth().onAuthStateChanged(u=>{$("login").hidden=!!u;$("panel").hidden=!u});
+async function shrink(file){
+  const img=await createImageBitmap(file),k=Math.min(1,800/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",0.6);
+}
+$("add").onsubmit=async e=>{
+  e.preventDefault();$("save").disabled=true;
+  try{
+    const data={created:Date.now()};
+    ["name","type","area","price","phone","description"].forEach(k=>data[k]=$(k).value.trim());
+    data.photos=await Promise.all([...$("files").files].slice(0,4).map(shrink));
+    await db.collection("houses").add(data);
+    $("add").reset();alert("Guriga waa lagu daray");
+  }catch(err){alert("Lama kaydin: "+err.message)}
+  $("save").disabled=false;
+};
+db.collection("houses").orderBy("created","desc").onSnapshot(s=>{
+  $("list").replaceChildren(...s.docs.map(d=>{
+    const b=document.createElement("button");b.className="btn";
+    b.textContent="Tirtir: "+d.data().name+" ("+d.data().area+")";
+    b.onclick=()=>confirm("Ma tirtiraa?")&&d.ref.delete();
+    return b;
+  }));
+});
+</script></body></html>
