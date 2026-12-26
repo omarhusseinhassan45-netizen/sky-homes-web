@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sky Homes</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>SKY HOMES</h1><p>Ku hel guriga aad raadineyso magaalada Baydhabo</p></header>
+<div class="container">
+<input id="search" placeholder="Raadi xaafadda ama guriga...">
+<select id="filter"><option value="">Dhammaan Guryaha</option><option value="Iib">Guryo Iib ah</option><option value="Kiro">Guryo Kiro ah</option></select>
+<div class="houses" id="houses">Guryaha waa la soo rarayaa...</div>
+</div>
+<footer><p>Ma rabtaa in gurigaaga halkan lagu geliyo? Nala soo xiriir:</p><h3>617919241</h3><a class="btn" href="tel:+252617919241">Wac</a><a class="btn" href="https://wa.me/252617919241">WhatsApp</a></footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let all=[];
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function show(){
+  const q=$("search").value.toLowerCase(),t=$("filter").value;
+  const list=all.filter(h=>(h.area+" "+(h.description||"")).toLowerCase().includes(q)&&(!t||h.type===t));
+  $("houses").replaceChildren(...list.map(h=>{
+    const card=el("div","","house"),g=el("div","","gallery"),info=el("div","","info");
+    (h.photos||[]).forEach(src=>{const i=el("img");i.src=src;i.alt="Sawirka guriga";g.append(i)});
+    let n=String(h.phone).replace(/\D/g,"").replace(/^0+/,"");
+    if(n.length===9)n="252"+n;
+    const call=el("a","Wac","btn");call.href="tel:+"+n;
+    const wa=el("a","WhatsApp","btn");wa.href="https://wa.me/"+n;
+    info.append(el("h3","Guri "+h.type+" ah"),el("p","Xaafadda: "+h.area),el("p","Qiimaha: "+h.price),el("p",h.description),el("p","Milkiilaha: "+(h.owner||"")),el("p","Number: "+h.phone),call,wa);
+    card.append(g,info);return card;
+  }));
+  if(!list.length)$("houses").textContent="Guryo lama helin.";
+}
+$("search").oninput=$("filter").onchange=show;
+db.collection("houses").orderBy("created","desc").onSnapshot(s=>{all=s.docs.map(d=>d.data());show()},()=>$("houses").textContent="Guryaha lama soo rari karin.");
+</script></body></html>
